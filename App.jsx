@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Brain, Boxes, ChartNoAxesColumnIncreasing, Check, ChevronLeft, GraduationCap, Layers, RotateCcw, Search, Settings2, Sparkles, Volume2, X } from "lucide-react";
 import { initialWords } from "./words.js";
-
+import Expressions from "./Expressions.jsx";
 const KEY = "lexitower-v1";
 const intervals = [0, 1, 3, 7, 14];
 const fresh = () => initialWords.map(w => ({ ...w, box: 1, due: new Date().toISOString().slice(0,10), correct: 0, wrong: 0 }));
@@ -69,8 +69,13 @@ function App() {
   }
   function nextQuiz() { startQuiz(); }
   const nav = [
-    ["home","داشبورد",ChartNoAxesColumnIncreasing], ["cards","فلش‌کارت",Layers], ["quiz","آزمون",Brain], ["boxes","جعبه‌های لایتنر",Boxes], ["vocab","واژگان",BookOpen]
-  ];
+  ["home","داشبورد",ChartNoAxesColumnIncreasing],
+  ["cards","فلش‌کارت",Layers],
+  ["quiz","آزمون",Brain],
+  ["boxes","جعبه‌های لایتنر",Boxes],
+  ["vocab","واژگان",BookOpen],
+  ["expressions","فیلم و سریال",Sparkles]
+];
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><GraduationCap size={25}/></div><div><b>LexiTower</b><small>ENGLISH LEARNING</small></div></div>
@@ -80,14 +85,14 @@ function App() {
       <div className="side-footer">نسخه آزمایشی ۱.۰</div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><div className="eyebrow">فضای یادگیری شخصی</div><h1>{({home:"داشبورد",cards:"مرور فلش‌کارت‌ها",quiz:"آزمون واژگان",boxes:"سیستم لایتنر",vocab:"بانک واژگان"})[page]}</h1></div><div className="top-actions"><span className="date-pill">{new Intl.DateTimeFormat("fa-IR",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><div className="avatar">L</div></div></header>
+      <header className="topbar"><div><div className="eyebrow">فضای یادگیری شخصی</div><h1>{({home:"داشبورد",cards:"مرور فلش‌کارت‌ها",quiz:"آزمون واژگان",expressions:"انگلیسی فیلم و سریال",boxes:"سیستم لایتنر",vocab:"بانک واژگان"})[page]}</h1></div><div className="top-actions"><span className="date-pill">{new Intl.DateTimeFormat("fa-IR",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><div className="avatar">L</div></div></header>
       {page==="home" && <Dashboard words={words} dueWords={dueWords} counts={counts} mastered={mastered} accuracy={accuracy} onCards={()=>startCards()} onQuiz={startQuiz} onBoxes={()=>setPage("boxes")}/>}
       {page==="cards" && <section className="content"><div className="section-heading"><div><h2>مرور هوشمند</h2><p>لغت را به خاطر بیاور، سپس پاسخ را بررسی کن.</p></div><span className="soft-badge">{dueWords.length} لغت در انتظار مرور</span></div>
         {selectedCard ? <div className="flash-wrap"><div className="flash-top"><span>جعبه {selectedCard.box} از ۵</span><span>مرور روزانه</span></div><div className="flash-card"><span className="level-tag">{selectedCard.level}</span>{!flipped ? <><div className="word">{selectedCard.word}</div><div className="phonetic">{selectedCard.phonetic}</div><button className="sound-button" onClick={()=>{const u=new SpeechSynthesisUtterance(selectedCard.word);u.lang="en-US";speechSynthesis.speak(u)}}><Volume2 size={17}/> شنیدن تلفظ</button><button className="primary reveal" onClick={()=>setFlipped(true)}>نمایش معنی <ChevronLeft size={18}/></button></> : <><div className="word small-word">{selectedCard.word}</div><div className="meaning">{selectedCard.meaning}</div><div className="example"><p>{selectedCard.example}</p><small>{selectedCard.translation}</small></div><div className="grade-actions"><button className="wrong" onClick={()=>grade(false)}><X size={17}/> بلد نبودم</button><button className="right" onClick={()=>grade(true)}><Check size={17}/> بلد بودم</button></div></>}</div><p className="hint"><Sparkles size={15}/> پاسخ درست، لغت را به جعبه بعدی می‌برد؛ پاسخ اشتباه آن را به جعبه اول برمی‌گرداند.</p></div> : <Empty title="مروری برای امروز باقی نمانده" text="لغات جدید اضافه کن یا بعداً دوباره سر بزن." action={()=>setPage("vocab")} actionText="مشاهده واژگان"/>}
       </section>}
       {page==="quiz" && <section className="content"><div className="section-heading"><div><h2>آزمون چهارگزینه‌ای</h2><p>معنی درست کلمه را انتخاب کن.</p></div><span className="soft-badge">تمرین فعال</span></div>{quiz ? <div className="quiz-card"><div className="quiz-number">QUESTION · واژگان</div><h2>{quiz.word}</h2><p className="phonetic">{quiz.phonetic}</p><div className="options">{options.map(o=><button key={o.id} disabled={submitted} onClick={()=>setAnswer(o.id)} className={`option ${answer===o.id?"chosen":""} ${submitted&&o.id===quiz.id?"is-correct":""} ${submitted&&answer===o.id&&o.id!==quiz.id?"is-wrong":""}`}><span>{o.word}</span><span>{answer===o.id?"●":"○"}</span></button>)}</div>{submitted ? <div className="feedback">{answer===quiz.id?"آفرین، پاسخ درست بود.":"این یکی را از دست دادی. پاسخ صحیح: "+quiz.meaning}</div> : <button className="primary full" disabled={!answer} onClick={submitQuiz}>ثبت پاسخ</button>}<button className="text-button" onClick={nextQuiz}>سؤال بعدی <ChevronLeft size={16}/></button></div> : <div className="start-quiz"><div className="big-icon"><Brain size={35}/></div><h2>آماده‌ای خودت را بسنجی؟</h2><p>سؤالات از بانک واژگان انتخاب می‌شوند. پاسخ اشتباه باعث بازگشت لغت به جعبه اول می‌شود.</p><button className="primary" onClick={startQuiz}>شروع آزمون</button></div>}</section>}
       {page==="boxes" && <section className="content"><div className="section-heading"><div><h2>پنج جعبه لایتنر</h2><p>جایگاه هر لغت بر اساس عملکرد تو تغییر می‌کند.</p></div></div><div className="box-grid">{counts.map((count,i)=><div className="leitner-box" key={i}><div className={`box-number box-${i+1}`}>{i+1}</div><div><b>جعبه {i+1}</b><small>{["مرور روزانه","مرور یک روز در میان","مرور هر ۳ روز","مرور هفتگی","مرور هر دو هفته"][i]}</small></div><strong>{count}</strong></div>)}</div><div className="table-card"><h3>وضعیت واژگان</h3>{words.map(w=><div className="word-row" key={w.id}><div><b>{w.word}</b><small>{w.meaning}</small></div><span className={`box-chip c${w.box}`}>جعبه {w.box}</span><small>مرور: {w.due===today()?"امروز":new Date(w.due+"T12:00:00").toLocaleDateString("fa-IR")}</small></div>)}</div></section>}
-      {page==="vocab" && <section className="content"><div className="section-heading"><div><h2>بانک واژگان</h2><p>مجموعه لغات فعلی اپلیکیشن</p></div><span className="soft-badge">{words.length} واژه</span></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="جست‌وجوی کلمه یا معنی..."/></div><div className="vocab-grid">{words.filter(w=>(w.word+" "+w.meaning).toLowerCase().includes(query.toLowerCase())).map(w=><article className="vocab-card" key={w.id}><div><span className="level-tag">{w.level}</span><span className={`box-chip c${w.box}`}>جعبه {w.box}</span></div><h3>{w.word}</h3><small className="phonetic">{w.phonetic}</small><p>{w.meaning}</p><div className="vocab-example">{w.example}</div></article>)}</div></section>}
+      {page==="vocab" && <section className="content"><div className="section-heading"><div><h2>بانک واژگان</h2><p>مجموعه لغات فعلی اپلیکیشن</p></div><span className="soft-badge">{words.length} واژه</span></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="جست‌وجوی کلمه یا معنی..."/></div><div className="vocab-grid">{words.filter(w=>(w.word+" "+w.meaning).toLowerCase().includes(query.toLowerCase())).map(w=><article className="vocab-card" key={w.id}><div><span className="level-tag">{w.level}</span><span className={`box-chip c${w.box}`}>جعبه {w.box}</span></div><h3>{w.word}</h3><small className="phonetic">{w.phonetic}</small><p>{w.meaning}</p><div className="vocab-example">{w.example}</div></article>)}</div></section>}{page==="expressions" && <Expressions/>}
       <footer className="main-footer"><span>LexiTower</span><span>یادگیری با تکرار هوشمند</span></footer>
     </main>
     {toast && <div className="toast">{toast}</div>}
