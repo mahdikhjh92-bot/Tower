@@ -10,7 +10,8 @@ export const initialWords = [
   { id: 9, word: "Inevitable", phonetic: "/ɪnˈevɪtəbl/", meaning: "اجتناب‌ناپذیر", example: "Change is inevitable.", translation: "تغییر اجتناب‌ناپذیر است.", level: "C1" },
   { id: 10, word: "Subtle", phonetic: "/ˈsʌtl/", meaning: "ظریف، نامحسوس", example: "There is a subtle difference.", translation: "تفاوت ظریفی وجود دارد.", level: "C1" },
   { id: 11, word: "Enhance", phonetic: "/ɪnˈhɑːns/", meaning: "بهبود بخشیدن، تقویت کردن", example: "Reading can enhance your vocabulary.", translation: "مطالعه می‌تواند دایره واژگانت را تقویت کند.", level: "B2" },
-  { id: 12, word: "Determine", phonetic: "/dɪˈtɜːmɪn/", meaning: "تعیین کردن، مصمم شدن", example: "We need to determine the cause.", translation: "باید علت را مشخص کنیم.", level: "B1" }
+  { id: 12, word: "Determine", phonetic: "/dɪˈtɜːmɪn/", meaning: "تعیین کردن، مصمم شدن", example: "We need to determine the cause.", translation: "باید علت را مشخص کنیم.", level: "B1" },
+  
   {
     id: 13,
     word: "Abound",
