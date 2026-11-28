@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Brain, Boxes, ChartNoAxesColumnIncreasing, Check, ChevronLeft, GraduationCap, Layers, RotateCcw, Search, Settings2, Sparkles, Volume2, X } from "lucide-react";
-import { initialWords } from "./data/words";
+import { initialWords } from "./words.js";
 
 const KEY = "lexitower-v1";
 const intervals = [0, 1, 3, 7, 14];
